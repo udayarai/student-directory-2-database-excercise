@@ -1,4 +1,5 @@
 from lib.database_connection import DatabaseConnection
+from lib.cohort_repository import CohortRepository
 import os
 
 class Application():
@@ -11,29 +12,36 @@ class Application():
         self._connection.seed("seeds/student_directory.sql")
 
     def run(self):
-        pass
-    #     os.system("clear")
-    #     print("Welcome to the music library manager!\n")
+        os.system("clear")
+        print("Welcome to the Student Directory!\n")
 
-    #     print("1 - List all albums")
-    #     print("2 - List all artists\n")
+        print("1 - View data of one cohort\n")
 
-    #     while True:
-    #         try:
-    #             user_input = int(input("Enter your choice: "))
-    #             if user_input == 1:
-    #                 print("\nHere is the list of albums:")
-    #                 return self.retrieve_all_albums()
-    #             elif user_input == 2:
-    #                 print("\nHere is the list of artists:")
-    #                 return self.retrieve_all_artists()
-    #             else:
-    #                 print("Please enter 1 or 2")
-    #         except ValueError:
-    #             print("That was not a valid number please enter 1 or 2 ")
-    #         except TypeError:
-    #             print("Not a number, please enter number 1 or 2 ")
+        while True:
+            try:
+                user_input = int(input("Enter your choice: "))
+                if user_input == 1:
+                    print(f"\nHere is the data of cohort no {str(user_input)}:")
+                    self.retrieve_one_cohort_data(user_input)
+                    break
+                else:
+                    print("Please enter 1")
+            except ValueError:
+                print("That was not a valid number please enter 1")
+            except TypeError:
+                print("Not a number, please enter number 1 ")
 
+    # Retrieve data of one cohort
+    def retrieve_one_cohort_data(self, cohort_id):
+        cohort_repository = CohortRepository(self._connection)
+        cohorts = cohort_repository.find_with_students(cohort_id)
+        print(f"Cohort name: {cohorts.cohort_name}")
+        print(f"Cohort start date: {cohorts.cohort_starting_date}")
+
+        #print(cohorts.students)
+        for student in cohorts.students:
+            print(f"- {student.student_name}")
+        
 
     # # Retrieve all artists
     # def retrieve_all_artists(self):
@@ -43,16 +51,6 @@ class Application():
     #     # List them out
     #     for artist in artists:
     #         print(f"* {artist.id} - {artist.name}")
-    #     print()
-
-    # # Retrieve all albums
-    # def retrieve_all_albums(self):
-    #     album_repository = AlbumRepository(self._connection)
-    #     albums = album_repository.all()
-
-    #     #List album out
-    #     for album in albums:
-    #         print(f"* {album.id} - {album.title}")
     #     print()
 
 if __name__ == "__main__":
